@@ -13,7 +13,7 @@ TOP_K =2  # 가장 비슷한 공지 2개
 
 #read file
 def load_notices():
- """data/notices 의 .md 파일을 읽어 [(파일명, 내용), ...] 로 돌려준다.""" #docstring
+    """data/notices 의 .md 파일을 읽어 [(파일명, 내용), ...] 로 돌려준다.""" #docstring
     notices = [] #hooson jagsaalt uusgene, medegdluud end tsuglana
     for path in sorted(DATA_DIR.glob('*.md')): 
         text = path.read_text(encoding='utf-8').strip() #ehni suulin hooson mur arilgana
