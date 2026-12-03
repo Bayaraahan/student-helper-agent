@@ -1,0 +1,7 @@
+gradio>=6,<7
+tzdata>=2025.2
+
+# GitHub의 rag.py에서 가져오는 패키지
+numpy
+faiss-cpu
+sentence-transformers
