@@ -9,7 +9,7 @@ from sentence_transformers import SentenceTransformer
 
 DATA_DIR = Path(__file__).parent / 'data' / 'notices' # 공지 파일 폴더 
 EMBED_MODEL = 'BAAI/bge-m3'             # 다국어 임베딩 모델
-TOP_K =2  # 가장 비슷한 공지 2개
+TOP_K = 1 # 가장 비슷한 공지 1
 
 #read file
 def load_notices():
