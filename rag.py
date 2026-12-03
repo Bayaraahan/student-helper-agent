@@ -35,7 +35,7 @@ def _build():
     _index.add(np.array(vecs, dtype='float32'))
 
 #search agent.py duudah function
-def search_notices(query: str) -> str:
+def search_notice(query: str) -> str:
     """학교 공지에서 query와 관련된 내용을 검색해서 문자열로 돌려준다.
     기숙사, TOPIK, 등록금, 장학금, 수강신청, 알바(시간제취업), 증명서 공지를 찾는다."""
     if _index is None:
@@ -45,7 +45,7 @@ def search_notices(query: str) -> str:
     results = []
     for score, i in zip(scores[0], ids[0]):
         name, text = _notices[i]
-        result.append(f'[출처: {name} | 유사도 {score:.2f}]\n{text}')
+        results.append(f'[출처: {name} | 유사도 {score:.2f}]\n{text}')
     return '\n\n'.join(results)
                                 
     
