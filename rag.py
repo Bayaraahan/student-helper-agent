@@ -9,7 +9,7 @@ from sentence_transformers import SentenceTransformer
 
 DATA_DIR = Path(__file__).parent / 'data' / 'notices' # 공지 파일 폴더 
 EMBED_MODEL = 'BAAI/bge-m3'             # 다국어 임베딩 모델
-TOP_K =2  # 가장 비슷한 공지 2개
+TOP_K = 1 # 가장 비슷한 공지 1
 
 #read file
 def load_notices():
@@ -20,6 +20,32 @@ def load_notices():
         notices.append((path.name, text)) #file ner aguulga jagsaaltand nemne
     return notices 
 
-# TODO: 내일 3·4번 부분으로 교체 (지금은 테스트용 가짜 결과)
+#vector bolgoj faiss index baiguulah
+_model = None    #embedding model
+_index = None    #faiss index
+_notices = []    
+
+def _build():
+    global _model, _index, _notices
+    _notices = load_notices()
+    _model = SentenceTransformer(EMBED_MODEL)
+    texts = [text for _, text in _notices]
+    vecs = _model.encode(texts, normalize_embeddings=True) #문장 → 벡터
+    _index = faiss.IndexFlatIP(vecs.shape[1])
+    _index.add(np.array(vecs, dtype='float32'))
+
+#search agent.py duudah function
 def search_notice(query: str) -> str:
-    return "[공지] 테스트용 가짜 결과"
+    """학교 공지에서 query와 관련된 내용을 검색해서 문자열로 돌려준다.
+    기숙사, TOPIK, 등록금, 장학금, 수강신청, 알바(시간제취업), 증명서 공지를 찾는다."""
+    if _index is None:
+        _build()
+    q = _model.encode([query], normalize_embeddings=True)
+    scores, ids = _index.search(np.array(q, dtype='float32'), TOP_K)
+    results = []
+    for score, i in zip(scores[0], ids[0]):
+        name, text = _notices[i]
+        results.append(f'[출처: {name} | 유사도 {score:.2f}]\n{text}')
+    return '\n\n'.join(results)
+                                
+    
