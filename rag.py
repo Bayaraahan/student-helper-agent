@@ -10,6 +10,7 @@ from sentence_transformers import SentenceTransformer
 DATA_DIR = Path(__file__).parent / 'data' / 'notices' # 공지 파일 폴더 
 EMBED_MODEL = 'BAAI/bge-m3'             # 다국어 임베딩 모델
 TOP_K = 1 # 가장 비슷한 공지 1
+MIN_SCORE = 0.58 # 이보다 낮으면 관련 공지 없음
 
 #read file
 def load_notices():
@@ -44,6 +45,8 @@ def search_notice(query: str) -> str:
     scores, ids = _index.search(np.array(q, dtype='float32'), TOP_K)
     results = []
     for score, i in zip(scores[0], ids[0]):
+        if score < MIN_SCORE: # 무관한 질문이면 공지를 돌려주지 않음
+            continue
         name, text = _notices[i]
         results.append(f'[출처: {name} | 유사도 {score:.2f}]\n{text}')
     return '\n\n'.join(results)
