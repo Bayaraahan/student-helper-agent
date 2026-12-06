@@ -203,7 +203,11 @@ def run_agent(
     except (OllamaError, ConnectionError, TimeoutError) as exc:
         result.answer = str(exc) if isinstance(exc, OllamaError) else "Ollama 서버에 연결할 수 없습니다."
         return result
-
+      
+    if calculation is None and deadline and search_result and "error" not in search_result:
+        calculation = days_until(deadline, today=today)
+        result.calls.append({"tool": "days_until", "arguments": {"deadline": deadline}, "result": calculation})
+        
     if calculation is not None:
         days = calculation["days"]
         countdown = {"future": f"{days}일 남았습니다", "today": "오늘 마감입니다", "past": f"{abs(days)}일 지났습니다"}
