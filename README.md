@@ -31,28 +31,49 @@ test_app.py     Gradio 출력 테스트
 - 06 시간제취업, 08 기숙사 잔류: 실제 공지를 찾지 못해 **시연용 가상 공지**로 표시
 - 마감일 계산이 필요한 공지에는 `- 신청 마감: YYYY-MM-DD` 줄이 있습니다.
 
-## 실행 방법 (Google Colab, T4 GPU)
+## 실행 방법
+
+### Google Colab (T4 GPU)
+
+런타임 → 런타임 유형 변경 → **T4 GPU**로 바꾼 뒤, 아래를 셀에 차례로 넣어 실행합니다.
+
+```python
+# 셀 1. 코드 받기
+%cd /content
+!git clone https://github.com/Bayaraahan/student-helper-agent.git
+%cd /content/student-helper-agent
+!pip install -q -r requirements.txt
+```
+
+```python
+# 셀 2. Ollama 설치·실행, 모델 받기 (5~10분)
+!apt-get update -qq && apt-get install -y -qq zstd pciutils lshw > /dev/null
+!curl -fsSL https://ollama.com/install.sh | sh > /dev/null
+!nohup ollama serve > /content/ollama.log 2>&1 &
+!sleep 5; ollama pull qwen2.5:14b > /dev/null; ollama run qwen2.5:14b "안녕" > /dev/null; ollama ps
+```
+
+```python
+# 셀 3. Gradio 실행 (나오는 gradio.live 링크로 접속)
+%env OLLAMA_MODEL=qwen2.5:14b
+from app import build_app
+build_app(example_notices=False).launch(share=True)
+```
+
+- 셀 2 끝의 `ollama ps`에서 PROCESSOR가 `100% GPU`인지 확인합니다. `CPU`로 나오면 런타임 유형이 T4 GPU인지 확인한 뒤 다시 실행합니다.
+- 첫 질문은 모델을 불러오느라 20~40초 걸릴 수 있습니다.
+- 예시 질문: `기숙사 신청 마감까지 며칠 남았어?` → `신청까지 며칠 남았어?` → `기숙사 신청이요` → `유학생 장학금 신청 마감까지 며칠 남았어?`
+
+### 로컬 (Ollama가 설치된 GPU 환경)
 
 ```bash
-# 1. 코드 받기
 git clone https://github.com/Bayaraahan/student-helper-agent.git
 cd student-helper-agent
 pip install -r requirements.txt
-
-# 2. Ollama 설치와 모델 받기 (Colab에서는 zstd가 먼저 필요)
-apt-get update -qq && apt-get install -y -qq zstd pciutils lshw
-curl -fsSL https://ollama.com/install.sh | sh
-nohup ollama serve > ollama.log 2>&1 &
 ollama pull qwen2.5:14b
-
-# 3. 실행
 export OLLAMA_MODEL=qwen2.5:14b
 python app.py
 ```
-
-Colab 노트북 셀에서는 각 명령 앞에 `!`를 붙입니다. `ollama ps`에서 PROCESSOR가 `100% GPU`인지 확인하세요 (CPU면 런타임 유형을 T4 GPU로 바꾼 뒤 다시 실행). 첫 질문은 모델을 불러오느라 20~40초 걸릴 수 있습니다.
-
-Colab에서 외부 링크가 필요하면 `app.py` 마지막 줄을 `build_app().launch(share=True)`로 바꿉니다.
 
 | 환경 변수 | 기본값 | 설명 |
 |---|---|---|
