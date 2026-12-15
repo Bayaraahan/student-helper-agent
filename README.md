@@ -39,7 +39,8 @@ git clone https://github.com/Bayaraahan/student-helper-agent.git
 cd student-helper-agent
 pip install -r requirements.txt
 
-# 2. Ollama 설치와 모델 받기
+# 2. Ollama 설치와 모델 받기 (Colab에서는 zstd가 먼저 필요)
+apt-get update -qq && apt-get install -y -qq zstd pciutils lshw
 curl -fsSL https://ollama.com/install.sh | sh
 nohup ollama serve > ollama.log 2>&1 &
 ollama pull qwen2.5:14b
@@ -48,6 +49,8 @@ ollama pull qwen2.5:14b
 export OLLAMA_MODEL=qwen2.5:14b
 python app.py
 ```
+
+Colab 노트북 셀에서는 각 명령 앞에 `!`를 붙입니다. `ollama ps`에서 PROCESSOR가 `100% GPU`인지 확인하세요 (CPU면 런타임 유형을 T4 GPU로 바꾼 뒤 다시 실행). 첫 질문은 모델을 불러오느라 20~40초 걸릴 수 있습니다.
 
 Colab에서 외부 링크가 필요하면 `app.py` 마지막 줄을 `build_app().launch(share=True)`로 바꿉니다.
 
@@ -77,7 +80,7 @@ python -m unittest test_agent test_app
 - 질문과 대화를 파일로 저장하지 않으며, API 키·비밀번호를 사용하지 않습니다.
 - 마감일이 없거나 공지가 질문과 맞지 않으면 추측하지 않고 보류하고, 근거 파일명을 보여 줍니다.
 - 가상 공지는 파일 안에 '시연용 가상 공지'라고 표시했습니다.
-- 현재 테스트와 시연 영상은 모의 Ollama 응답으로 확인했으며, 실제 GPU 환경의 Ollama 검증은 다음 단계입니다.
+- 단위 테스트는 모의 Ollama 응답으로 실행하고, 실제 동작은 Colab T4 GPU에서 Ollama(qwen2.5:14b)로 확인했습니다 (2026-12-06~09).
 
 ## 역할 분담
 
